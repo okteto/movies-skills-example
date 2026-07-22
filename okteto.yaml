@@ -76,6 +76,14 @@ dev:
     forward:
       - 2345:2345
 test:
+  catalog:
+    image: ${OKTETO_BUILD_CATALOG_IMAGE}
+    context: catalog
+    caches:
+      - node_modules
+    commands:
+      - yarn install --immutable
+      - yarn test
   e2e:
     image: ${OKTETO_BUILD_TESTS_IMAGE}
     context: tests

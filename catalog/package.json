@@ -12,7 +12,8 @@
   "scripts": {
     "debug": "node --inspect-brk=0.0.0.0:9229 server.js",
     "start": "nodemon server.js",
-    "load": "node load.js"
+    "load": "node load.js",
+    "test": "node --test"
   },
   "packageManager": "yarn@4.9.4"
 }

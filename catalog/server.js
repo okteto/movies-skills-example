@@ -5,6 +5,17 @@ const app = express();
 
 const url = `mongodb://${process.env.MONGODB_USERNAME}:${encodeURIComponent(process.env.MONGODB_PASSWORD)}@${process.env.MONGODB_HOST}:27017/${process.env.MONGODB_DATABASE}?authSource=admin`;
 
+// Fetch the movie catalog from MongoDB, highest-rated first.
+// The _id tiebreaker keeps the order deterministic across reloads and pods
+// when movies share the same vote_average.
+async function fetchCatalog(db) {
+  return db
+    .collection('catalog')
+    .find()
+    .sort({ vote_average: -1, _id: 1 })
+    .toArray();
+}
+
 async function startWithRetry() {
   try {
     const client = await mongo.connect(url, { 
@@ -22,7 +33,7 @@ async function startWithRetry() {
     app.get("/catalog", async (req, res, next) => {
       console.log(`GET /catalog`)
       try {
-        const results = await db.collection('catalog').find().toArray();
+        const results = await fetchCatalog(db);
         res.json(results);
       } catch (err) {
         console.log(`failed to query movies: ${err}`)
@@ -39,4 +50,10 @@ async function startWithRetry() {
   }
 };
 
-startWithRetry();
+module.exports = { fetchCatalog };
+
+// Only start the server when run directly, so tests can import fetchCatalog
+// without opening a MongoDB connection.
+if (require.main === module) {
+  startWithRetry();
+}
